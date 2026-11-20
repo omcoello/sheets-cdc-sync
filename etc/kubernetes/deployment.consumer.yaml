@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {SERVICE_NAME}-consumer
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}-consumer
+    tier: backend
+    stage: {BUILD_ENV}
+spec:
+  replicas: {REPLICA_COUNT}
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: {SERVICE_NAME}-consumer
+      tier: backend
+      stage: {BUILD_ENV}
+      type: microservice
+      track: stable
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: {SERVICE_NAME}-consumer
+        tier: backend
+        stage: {BUILD_ENV}
+        type: microservice
+        track: stable
+    spec:
+      {IMAGE_PULL_SECRETS_PLACEHOLDER}
+      restartPolicy: Always
+      containers:
+        - name: {SERVICE_NAME}-consumer
+          image: {CONTAINER_IMAGE}
+          imagePullPolicy: Always
+          command: ["node"]
+          args: ["dist/main.subscriber.js"]
+          envFrom:
+            - configMapRef:
+                name: {SERVICE_NAME}-common-configmap
+            - configMapRef:
+                name: {SERVICE_NAME}-rabbitmq-configmap
+            - configMapRef:
+                name: {SERVICE_NAME}-retention-configmap
+            - secretRef:
+                name: {SERVICE_NAME}-database-secrets
+            - secretRef:
+                name: {SERVICE_NAME}-rabbitmq-secrets
+            {RABBITMQ_CREDENTIALS_PLACEHOLDER}
+          env:
+            - name: DB_CONNECTION_LIMIT
+              value: "10"

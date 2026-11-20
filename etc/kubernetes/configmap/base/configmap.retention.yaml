@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {SERVICE_NAME}-retention-configmap
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}
+data:
+  #----------------------------------------------------------
+  # Retention Configuration
+  #----------------------------------------------------------
+  RETENTION_BATCH_SIZE: "1000"
+  RETENTION_EVENT_DAYS: "90"
+  RETENTION_METRIC_DAYS: "30"
+  RETENTION_PROCESS_QUEUE_DAYS: "90"
+  RETENTION_SWEEP_INTERVAL_MS: "300000"

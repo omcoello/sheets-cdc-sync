@@ -1,0 +1,49 @@
+# =============================================================================
+# GitLab CI/CD Pipeline Configuration - Integration environment (example)
+# =============================================================================
+# One file per server and environment. Copy it, rename SERVER_NAME/BUILD_ENV,
+# the runner tags and the CI variables, and include it from .gitlab-ci.yml.
+# =============================================================================
+
+.variables-integration:
+  variables:
+    SERVER_NAME: my-server
+    BUILD_ENV: integration
+
+.tags-integration:
+  tags:
+    - my-runner-tag
+
+decrypt-secrets-integration:
+  extends:
+    - .decrypt-secrets-template
+    - .tags-integration
+    - .variables-integration
+  variables:
+    BUILD_KEY: ${BUILD_KEY_INTEGRATION}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "integration"'
+
+docker-build-integration:
+  extends:
+    - .build-template
+    - .tags-integration
+    - .variables-integration
+  needs:
+    - decrypt-secrets-integration
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "integration"'
+
+kubernetes-integration:
+  extends:
+    - .kubernetes-template
+    - .tags-integration
+    - .variables-integration
+  variables:
+    NAMESPACE: my-namespace-integration
+    KUBE_CONFIGURATION: ${KUBE_CONFIG_INTEGRATION}
+  needs:
+    - decrypt-secrets-integration
+    - docker-build-integration
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "integration"'

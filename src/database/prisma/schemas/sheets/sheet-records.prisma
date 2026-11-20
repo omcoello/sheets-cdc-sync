@@ -1,0 +1,70 @@
+/// Current state of one synchronized row from the ASIGN sheet.
+/// `recordKey` is the code (Código) alone; `rowData` holds every column value.
+model AsignRecord {
+  id        Int      @id @default(autoincrement())
+  recordKey String   @unique @map("record_key") @db.VarChar(255)
+  rowData   Json     @map("row_data") @db.JsonB
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isActive])
+  @@map("asign_record")
+}
+
+/// Current state of one synchronized row from the FP092 sheet.
+/// `recordKey` is the area (Área).
+model Fp092Record {
+  id        Int      @id @default(autoincrement())
+  recordKey String   @unique @map("record_key") @db.VarChar(255)
+  rowData   Json     @map("row_data") @db.JsonB
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isActive])
+  @@map("fp092_record")
+}
+
+/// Current state of one synchronized row from the COORDINADORES sheet.
+/// `recordKey` is `Code|Area`.
+model CoordinadoresRecord {
+  id        Int      @id @default(autoincrement())
+  recordKey String   @unique @map("record_key") @db.VarChar(255)
+  rowData   Json     @map("row_data") @db.JsonB
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isActive])
+  @@map("coordinadores_record")
+}
+
+/// Current state of one synchronized assignment from the CAI-CAA sheet.
+/// `recordKey` is `area|role|teacher`.
+model CaiCaaRecord {
+  id        Int      @id @default(autoincrement())
+  recordKey String   @unique @map("record_key") @db.VarChar(255)
+  rowData   Json     @map("row_data") @db.JsonB
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isActive])
+  @@map("cai_caa_record")
+}
+
+/// Audit trail of synchronization actions across all sheets.
+model SyncLog {
+  id        Int      @id @default(autoincrement())
+  sheetName String   @map("sheet_name") @db.VarChar(100)
+  action    String   @db.VarChar(50)
+  recordKey String   @map("record_key") @db.VarChar(255)
+  changes   Json?    @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([sheetName])
+  @@index([createdAt])
+  @@index([sheetName, action])
+  @@map("sync_log")
+}

@@ -1,0 +1,93 @@
+asyncapi: 2.6.0
+
+id: urn:my-org:my-service
+
+info:
+  title: my-service
+  version: 0.1.0
+  license:
+    name: ISC
+  description: |
+    What my-service consumes and what it publishes on RabbitMQ.
+
+    **Consumed** (subscriber runtime): one durable queue
+    `RABBITMQ_CONSUME_QUEUE_NAME`, bound to every exchange named in
+    `RABBITMQ_CONSUME_EXCHANGE_*_<n>`. Messages of a type nothing here handles
+    are acknowledged and dropped (`RABBITMQ_IGNORE_UNKNOWN_MESSAGES`).
+
+    **Published** (publisher runtime): rows written into the outbox
+    (`resilientmq_outbox_events`) in the same transaction as the change they
+    announce, sent on `RABBITMQ_PUBLISH_EXCHANGE` with routing key = type.
+
+    Keep this file in step with `PublishedEventReader` (consumed) and the
+    `*.announcer.ts` files (published).
+
+servers:
+  development:
+    url: rabbitmq:5672
+    protocol: amqp
+
+defaultContentType: application/json
+
+channels:
+  my-org.upstream-service.example_created:
+    description: An example was created upstream. Type configurable as `EXAMPLE_CREATED_TYPE`.
+    subscribe:
+      operationId: exampleCreated
+      message:
+        $ref: '#/components/messages/ExampleCreated'
+
+  my-org.my-service.example_processed:
+    description: >
+      An example was processed by the example worker. Type is
+      `RABBITMQ_PUBLISH_APP_ID` + `.example_processed`.
+    publish:
+      operationId: exampleProcessed
+      message:
+        $ref: '#/components/messages/ExampleProcessed'
+
+components:
+  messages:
+    ExampleCreated:
+      name: example_created
+      payload:
+        type: object
+        required: [example]
+        properties:
+          uuid:
+            type: string
+            description: The event. Falls back to the AMQP messageId.
+          fired_at:
+            type: string
+            format: date-time
+            description: When it happened. Falls back to the AMQP timestamp when null.
+          example:
+            type: object
+            required: [uuid, name]
+            properties:
+              uuid:
+                type: string
+                format: uuid
+              name:
+                type: string
+
+    ExampleProcessed:
+      name: example_processed
+      payload:
+        type: object
+        required: [uuid, fired_at, example_uuid, name, processed_at]
+        properties:
+          uuid:
+            type: string
+            format: uuid
+          fired_at:
+            type: string
+            format: date-time
+          example_uuid:
+            type: string
+            format: uuid
+          name:
+            type: string
+          processed_at:
+            type: string
+            format: date-time

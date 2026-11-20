@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {SERVICE_NAME}-resync
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}
+    tier: backend
+    stage: {BUILD_ENV}
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: {SERVICE_NAME}
+        tier: backend
+        stage: {BUILD_ENV}
+    spec:
+      {IMAGE_PULL_SECRETS_PLACEHOLDER}
+      restartPolicy: Never
+      containers:
+        - name: resync
+          image: {CONTAINER_IMAGE}
+          command: ["node"]
+          args: ["dist/main.resync.js"]
+          env:
+            - name: RESYNC_EXAMPLE_UUIDS
+              value: "{RESYNC_EXAMPLE_UUIDS}"
+            - name: RESYNC_REASON
+              value: "{RESYNC_REASON}"
+            - name: RESYNC_REQUESTED_BY
+              value: "{RESYNC_REQUESTED_BY}"
+          envFrom:
+            - configMapRef:
+                name: {SERVICE_NAME}-common-configmap
+            - secretRef:
+                name: {SERVICE_NAME}-database-secrets

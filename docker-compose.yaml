@@ -1,0 +1,123 @@
+# One container per process, so that a development environment fails the way a
+# deployment does: a broker that has stopped answering does not stop the
+# workers, and a slow worker does not hold up events being recorded.
+#
+# There is no api service: my-service exposes no HTTP at all.
+#
+# postgres and rabbitmq are not defined here: they are shared-postgres and
+# shared-rabbitmq from ../../infra/docker-compose.yml, started once for every
+# service in this workspace — wait-for-infra is what this compose depends on
+# instead, and the other services are reached directly on shared-dev-network,
+# by container name, instead of through host.docker.internal.
+#
+# The database is created by infra's init-databases.sh, which only runs the
+# first time its data directory is initialised. On an installation that already
+# had the other services, `my-service` has to be created by hand:
+#
+#   docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "my-service";'
+
+x-node-service: &node-service
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  restart: unless-stopped
+  # Longer than RABBITMQ_SHUTDOWN_TIMEOUT_MS, which is what the subscriber
+  # spends finishing the messages it already holds. Docker's default is ten
+  # seconds and that timeout is fifteen, so a stop would kill the subscriber
+  # while it was still draining and leave the messages in hand claimed by an
+  # instance that no longer exists.
+  stop_grace_period: 30s
+  env_file:
+    - .env
+  environment: &node-environment
+    TSC_WATCHFILE: DynamicPriorityPolling
+    CHOKIDAR_USEPOLLING: "true"
+  networks:
+    - shared-dev-network
+  volumes:
+    - ./src:/app/src
+    - ./tests:/app/tests
+    - ./tsconfig.json:/app/tsconfig.json
+    - ./nest-cli.json:/app/nest-cli.json
+    - ./prisma.config.ts:/app/prisma.config.ts
+  develop:
+    watch:
+      - action: rebuild
+        path: ./package.json
+      - action: rebuild
+        path: ./src/database/prisma/schemas
+
+x-needs-infra: &needs-infra
+  wait-for-infra:
+    condition: service_completed_successfully
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  # Blocks until shared-postgres and shared-rabbitmq (started separately, see
+  # ../../infra/docker-compose.yml) answer, so a fresh `docker compose up` here
+  # fails the way a missing dependency should — before anything connects —
+  # rather than one query or one publish at a time.
+  wait-for-infra:
+    image: postgres:16-alpine
+    networks:
+      - shared-dev-network
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        until pg_isready -h shared-postgres -p 5432 -U postgres > /dev/null 2>&1; do
+          echo "waiting for shared-postgres..."; sleep 1
+        done
+        until nc -z shared-rabbitmq 5672 2>/dev/null; do
+          echo "waiting for shared-rabbitmq..."; sleep 1
+        done
+        echo "shared infra is ready"
+
+  # Runs once, before anything connects. A process that starts against a
+  # database missing a migration fails one query at a time, at the worst moment.
+  migrate:
+    <<: *node-service
+    restart: "no"
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on:
+      wait-for-infra:
+        condition: service_completed_successfully
+
+  # The consumer of the upstream publishers, on its own so that a burst of
+  # events cannot slow down the work the workers are doing.
+  subscriber:
+    <<: *node-service
+    command: ["npm", "run", "dev:subscriber"]
+    depends_on: *needs-infra
+
+  # Empties the outbox. Announcing a change writes a row and nothing else, so
+  # without this everything is recorded correctly and nobody is ever told.
+  publisher:
+    <<: *node-service
+    command: ["npm", "run", "dev:publisher"]
+    depends_on: *needs-infra
+
+  # Runs the example processors, and the notice to whoever reads it.
+  # Runs the retention sweeps too: they are a loop of their own, on their own
+  # timing, but a minute apart and one delete at a time is not a container's
+  # worth of work.
+  example-worker:
+    <<: *node-service
+    command: ["npm", "run", "dev:worker"]
+    environment:
+      <<: *node-environment
+      WORKER_TYPE: example
+    depends_on: *needs-infra
+
+  # Writes the rows every deployment needs. Idempotent. Not started with the
+  # rest: `docker compose run --rm seed`.
+  seed:
+    <<: *node-service
+    restart: "no"
+    profiles: ["tools"]
+    command: ["npm", "run", "dev:seed"]
+    depends_on: *needs-infra
+
+networks:
+  shared-dev-network:
+    external: true

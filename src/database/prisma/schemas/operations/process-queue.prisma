@@ -1,0 +1,53 @@
+enum ProcessStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  RETRYING
+  /// Superseded by later work, so no longer worth doing.
+  CANCELED
+  /// Deliberately not done, and details.skippedReason says why.
+  SKIPPED
+  /// The source does not have what the work is about.
+  MISSING_INFORMATION
+}
+
+/// Every kind of work this service queues, and the worker that runs it.
+/// Workers declare their routes in `src/modules/**/*.worker.ts`.
+enum ProcessType {
+  /// example — processes one example and announces it was processed.
+  EXAMPLE_PROCESS
+  /// example (retention loop) — one target swept past its retention.
+  RETENTION_CLEANUP
+}
+
+/// A unit of background work.
+///
+/// Nothing here is specific to this service: what the work is about lives in
+/// details, and the columns are only what any queue has to read to claim,
+/// order, deduplicate and hold a row.
+///
+/// Shared unchanged, down to the indexes, by every service that runs a queue,
+/// so they all run the same one.
+model ProcessQueue {
+  id       Int           @id @default(autoincrement())
+  type     ProcessType
+  status   ProcessStatus
+  details  Json
+  priority Int           @default(100)
+  attempts Int           @default(0)
+
+  dedupeKey   String?   @map("dedupe_key") @db.VarChar(255)
+  availableAt DateTime  @default(now()) @map("available_at") @db.Timestamptz(3)
+  lockedBy    String?   @map("locked_by") @db.VarChar(100)
+  lockedAt    DateTime? @map("locked_at") @db.Timestamptz(3)
+  lastError   String?   @map("last_error")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([dedupeKey])
+  @@index([type, status, availableAt, priority])
+  @@index([status, lockedAt])
+  @@map("process_queue")
+}

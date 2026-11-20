@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {SERVICE_NAME}-seed
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}
+    tier: backend
+    stage: {BUILD_ENV}
+spec:
+  ttlSecondsAfterFinished: 60
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: {SERVICE_NAME}
+        tier: backend
+        stage: {BUILD_ENV}
+    spec:
+      {IMAGE_PULL_SECRETS_PLACEHOLDER}
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: {CONTAINER_IMAGE}
+          command: ["node"]
+          args: ["dist/main.seed.js"]
+          envFrom:
+            - configMapRef:
+                name: {SERVICE_NAME}-common-configmap
+            - secretRef:
+                name: {SERVICE_NAME}-database-secrets
+            - secretRef:
+                name: {SERVICE_NAME}-security-secrets

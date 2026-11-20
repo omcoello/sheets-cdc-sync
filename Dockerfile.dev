@@ -1,0 +1,18 @@
+# The development image. The source is mounted over it at runtime, so what this
+# builds is what a mount cannot provide: the modules and the generated client.
+
+FROM node:24-alpine
+WORKDIR /app
+
+RUN apk add --no-cache libc6-compat openssl
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY tsconfig.json nest-cli.json prisma.config.ts ./
+COPY src ./src
+
+RUN npx prisma generate
+
+CMD ["npm", "run", "dev:subscriber"]

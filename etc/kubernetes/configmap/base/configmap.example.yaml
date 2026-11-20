@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {SERVICE_NAME}-example-configmap
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}
+data:
+  #----------------------------------------------------------
+  # Example worker (src/config/schemas/example.schema.ts)
+  #----------------------------------------------------------
+  EXAMPLE_CLAIM_SIZE: "5"
+  EXAMPLE_IDLE_DELAY_MS: "1000"
+  EXAMPLE_MAX_ATTEMPTS: "5"
+
+  #----------------------------------------------------------
+  # Mail (src/config/schemas/mail.schema.ts). Credentials go in the mail secret.
+  #----------------------------------------------------------
+  MAIL_ENABLED: "false"
+  MAIL_PORT: "587"
+  MAIL_SECURE: "false"
+  MAIL_FROM: "no-reply@example.com"
+  MAIL_EXAMPLE_RECIPIENTS: ""

@@ -1,0 +1,11 @@
+# =============================================================================
+# GitLab CI/CD Pipeline Configuration - Testing Stage
+# =============================================================================
+# Deployment logic for testing per merge request event
+# It is included as a dependency in the main .gitlab-ci.yml file
+# =============================================================================
+
+test:
+  extends: .test-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

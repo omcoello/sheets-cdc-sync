@@ -1,0 +1,21 @@
+/// One example record: the template for a business model of this service.
+///
+/// Identified outside this service by its uuid, inside by its id. `sourceUpdatedAt`
+/// is the instant of the newest event applied to it, so an older event arriving
+/// late is discarded instead of overwriting newer data. `processedAt` is a
+/// dedicated column rather than `updatedAt`, which is not a watermark.
+model Example {
+  id   Int    @id @default(autoincrement())
+  uuid String @unique @db.VarChar(36)
+  name String @db.VarChar(255)
+
+  /// When the newest event applied to this row happened.
+  sourceUpdatedAt DateTime  @map("source_updated_at") @db.Timestamptz(3)
+  /// When the worker last processed it. Null until it has been.
+  processedAt     DateTime? @map("processed_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("example")
+}

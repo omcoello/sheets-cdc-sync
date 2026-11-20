@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {SERVICE_NAME}-worker-example
+  namespace: {NAMESPACE}
+  labels:
+    app: {SERVICE_NAME}-worker-example
+    tier: backend
+    worker: example
+    stage: {BUILD_ENV}
+spec:
+  replicas: {REPLICA_COUNT}
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: {SERVICE_NAME}-worker-example
+      tier: backend
+      worker: example
+      stage: {BUILD_ENV}
+      type: microservice
+      track: stable
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: {SERVICE_NAME}-worker-example
+        tier: backend
+        worker: example
+        stage: {BUILD_ENV}
+        type: microservice
+        track: stable
+    spec:
+      {IMAGE_PULL_SECRETS_PLACEHOLDER}
+      restartPolicy: Always
+      containers:
+        - name: {SERVICE_NAME}-worker-example
+          image: {CONTAINER_IMAGE}
+          imagePullPolicy: Always
+          command: ["node"]
+          args: ["dist/main.worker.js"]
+          envFrom:
+            - configMapRef:
+                name: {SERVICE_NAME}-common-configmap
+            - configMapRef:
+                name: {SERVICE_NAME}-example-configmap
+            - configMapRef:
+                name: {SERVICE_NAME}-retention-configmap
+            - secretRef:
+                name: {SERVICE_NAME}-database-secrets
+            - secretRef:
+                name: {SERVICE_NAME}-mail-secrets
+          env:
+            - name: WORKER_TYPE
+              value: "example"
+            - name: DB_CONNECTION_LIMIT
+              value: "10"

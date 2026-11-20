@@ -1,0 +1,10 @@
+{
+  "$comment": "Typechecks the tests as well as the source. The build config has rootDir src, so the tests are only ever seen by the transform vitest uses — which checks syntax and not types. A rename that broke an identifier inside a test got as far as a run because of that.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src/**/*", "tests/**/*", "prisma.config.ts"]
+}
