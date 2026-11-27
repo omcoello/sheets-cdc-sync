@@ -7,7 +7,7 @@ const KEY = Buffer.alloc(32, 7).toString("base64");
 
 /** The least an environment has to say for the check to pass. */
 const MINIMAL = {
-    DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/my-service",
+    DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/sheets-cdc-sync",
     SECURITY_CRYPTO_KEY: KEY,
 };
 
@@ -27,9 +27,9 @@ describe("EnvironmentValidator", () => {
     it("accepts an environment that says nothing but the connection string", () => {
         const environment = validate();
 
-        expect(environment.SERVICE_NAME).toBe("my-service");
+        expect(environment.SERVICE_NAME).toBe("sheets-cdc-sync");
         expect(environment.SERVICE_ENVIRONMENT).toBe("development");
-        expect(environment.DB_NAME).toBe("my-service");
+        expect(environment.DB_NAME).toBe("sheets-cdc-sync");
     });
 
     it("refuses an environment with no connection string, naming it", () => {

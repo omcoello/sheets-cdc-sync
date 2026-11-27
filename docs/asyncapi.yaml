@@ -1,14 +1,14 @@
 asyncapi: 2.6.0
 
-id: urn:my-org:my-service
+id: urn:my-org:sheets-cdc-sync
 
 info:
-  title: my-service
+  title: sheets-cdc-sync
   version: 0.1.0
   license:
     name: ISC
   description: |
-    What my-service consumes and what it publishes on RabbitMQ.
+    What sheets-cdc-sync consumes and what it publishes on RabbitMQ.
 
     **Consumed** (subscriber runtime): one durable queue
     `RABBITMQ_CONSUME_QUEUE_NAME`, bound to every exchange named in
@@ -37,7 +37,7 @@ channels:
       message:
         $ref: '#/components/messages/ExampleCreated'
 
-  my-org.my-service.example_processed:
+  my-org.sheets-cdc-sync.example_processed:
     description: >
       An example was processed by the example worker. Type is
       `RABBITMQ_PUBLISH_APP_ID` + `.example_processed`.

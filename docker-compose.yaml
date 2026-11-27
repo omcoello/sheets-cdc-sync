@@ -2,7 +2,7 @@
 # deployment does: a broker that has stopped answering does not stop the
 # workers, and a slow worker does not hold up events being recorded.
 #
-# There is no api service: my-service exposes no HTTP at all.
+# There is no api service: sheets-cdc-sync exposes no HTTP at all.
 #
 # postgres and rabbitmq are not defined here: they are shared-postgres and
 # shared-rabbitmq from ../../infra/docker-compose.yml, started once for every
@@ -12,9 +12,9 @@
 #
 # The database is created by infra's init-databases.sh, which only runs the
 # first time its data directory is initialised. On an installation that already
-# had the other services, `my-service` has to be created by hand:
+# had the other services, `sheets-cdc-sync` has to be created by hand:
 #
-#   docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "my-service";'
+#   docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "sheets-cdc-sync";'
 
 x-node-service: &node-service
   build:

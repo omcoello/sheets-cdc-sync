@@ -44,9 +44,9 @@ export class Fp092RecordEntity extends BaseEntity<ISheetRecord> implements IShee
     }
 }
 
-export class CoordinadoresRecordEntity extends BaseEntity<ISheetRecord> implements ISheetRecord {
+export class CoordinatorsRecordEntity extends BaseEntity<ISheetRecord> implements ISheetRecord {
     public static override get model() {
-        return getPrismaInstance().coordinadoresRecord;
+        return getPrismaInstance().coordinatorsRecord;
     }
 
     public declare readonly id?: ISheetRecord["id"];

@@ -1,4 +1,4 @@
-# my-service
+# sheets-cdc-sync
 
 A NestJS service skeleton: a RabbitMQ subscriber, an outbox publisher, Postgres-queue
 workers, a seed job and a resync job — one image, one process per runtime. It carries the full
@@ -112,8 +112,8 @@ comes up once for the whole workspace, and this compose joins its external
 
 ```powershell
 docker compose -f ..\..\infra\docker-compose.yml up -d
-docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "my-service";'
-docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "my-service-test";'
+docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "sheets-cdc-sync";'
+docker exec shared-postgres psql -U postgres -c 'CREATE DATABASE "sheets-cdc-sync-test";'
 ```
 
 With Compose (every process plus its migrations):
@@ -153,7 +153,7 @@ npm run test:unit               # no database needed
 npm run test:integration
 ```
 
-Integration tests run against `my-service-test` (or `TEST_DATABASE_URL`),
+Integration tests run against `sheets-cdc-sync-test` (or `TEST_DATABASE_URL`),
 applying the real migrations and emptying every table between cases — never
 point them at a shared database.
 

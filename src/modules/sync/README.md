@@ -20,7 +20,7 @@ Requires `SHEET_ID` and DB connection vars in `.env` (supports `DB_USER`/`DB_PAS
 |---|---|---|---|
 | ASIGN | `asign_record` | `Código` | Adds `role` (Lead/Collaborating from `P/T`) and `language` field; stores all columns. |
 | FP092 | `fp092_record` | `Área` | Stores all columns exactly as named (including `_ES/_EN/_PT/_FR` and `_2/_3` suffixes). |
-| COORDINADORES | `coordinadores_record` | `Código\|Área` | Omits `AdditionalInvisibleCoordinator`; stores coordinator columns for grouping by area/code. |
+| COORDINADORES | `coordinators_record` | `Código\|Área` | Omits `AdditionalInvisibleCoordinator`; stores coordinator columns for grouping by area/code. |
 | CAI-CAA | `cai_caa_record` | `area\|role\|teacher` | Emits one record per `X` assignment (teacher = column name); set `SHEET_CAI_CAA_GID` (and header row if needed). |
 
 Actions are audited in `sync_log` (`INSERT`/`UPDATE`/`DELETE`/`DUPLICATE_WARNING`); logs older than `DAYS_TO_KEEP_LOGS` are purged after each run. Events are staged as log messages after commit ("ready to emit...").

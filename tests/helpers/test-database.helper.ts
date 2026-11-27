@@ -47,7 +47,7 @@ export default class TestDatabaseHelper {
             );
         }
         const port = process.env.DB_PORT ?? "5432";
-        const name = `${process.env.DB_NAME ?? "my-service"}-test`;
+        const name = `${process.env.DB_NAME ?? "sheets-cdc-sync"}-test`;
 
         return `postgresql://${user}:${password}@${host}:${port}/${name}?connection_limit=5`;
     }

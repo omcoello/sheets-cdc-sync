@@ -1,11 +1,11 @@
 {
-  "name": "my-service",
+  "name": "sheets-cdc-sync",
   "version": "0.1.0",
   "description": "Service skeleton: subscriber, publisher, worker, seed and resync runtimes over a Postgres process queue and ResilientMQ.",
   "license": "ISC",
   "author": "",
   "keywords": [
-    "my-service",
+    "sheets-cdc-sync",
     "nestjs",
     "typescript"
   ],

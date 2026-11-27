@@ -6,7 +6,7 @@ export class ServiceEnvironmentSchema {
     public static readonly WORKER_KINDS = ["example"] as const;
 
     public static readonly shape = {
-        SERVICE_NAME: z.string().min(1).default("my-service"),
+        SERVICE_NAME: z.string().min(1).default("sheets-cdc-sync"),
         SERVICE_ENVIRONMENT: z
             .enum(["development", "integration", "production"])
             .default("development"),

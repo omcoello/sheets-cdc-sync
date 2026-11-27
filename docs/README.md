@@ -1,4 +1,4 @@
-# my-service — documentation
+# sheets-cdc-sync — documentation
 
 | Document | What it covers |
 |---|---|

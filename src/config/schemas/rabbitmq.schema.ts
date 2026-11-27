@@ -44,7 +44,7 @@ export class RabbitMqEnvironmentSchema {
         RABBITMQ_PASSWORD: z.string().min(1).default("guest"),
         RABBITMQ_VHOST: z.string().min(1).default("/"),
 
-        RABBITMQ_CONSUME_QUEUE_NAME: z.string().min(1).default("my-org.my-service"),
+        RABBITMQ_CONSUME_QUEUE_NAME: z.string().min(1).default("my-org.sheets-cdc-sync"),
         /**
          * The exchanges the queue is bound to, gathered from the numbered
          * variables. Never set directly: see {@link RabbitMqEnvironmentSchema.derive}.
@@ -56,7 +56,7 @@ export class RabbitMqEnvironmentSchema {
          * waits there for its time to live and comes back on its own, so a
          * failure that will pass costs nothing but a delay.
          */
-        RABBITMQ_RETRY_QUEUE_NAME: z.string().min(1).default("my-org.my-service-retry"),
+        RABBITMQ_RETRY_QUEUE_NAME: z.string().min(1).default("my-org.sheets-cdc-sync-retry"),
         /**
          * Exchange that feeds the retry queue, or empty to use RabbitMQ's
          * default exchange.
@@ -77,7 +77,7 @@ export class RabbitMqEnvironmentSchema {
         RABBITMQ_RETRY_ROUTING_KEY: z
             .string()
             .min(1)
-            .default("my-org.my-service-retry-messages"),
+            .default("my-org.sheets-cdc-sync-retry-messages"),
         RABBITMQ_RETRY_MAX_ATTEMPTS: RabbitMqEnvironmentSchema.positiveInteger.default(3),
         RABBITMQ_RETRY_TTL_MS: RabbitMqEnvironmentSchema.positiveInteger.default(10_000),
 
@@ -89,7 +89,7 @@ export class RabbitMqEnvironmentSchema {
         RABBITMQ_DEAD_LETTER_QUEUE_NAME: z
             .string()
             .min(1)
-            .default("my-org.my-service-dead-letter"),
+            .default("my-org.sheets-cdc-sync-dead-letter"),
         RABBITMQ_DEAD_LETTER_EXCHANGE: z.string().min(1).default("amq.direct"),
         RABBITMQ_DEAD_LETTER_EXCHANGE_TYPE: z
             .enum(["direct", "topic", "fanout", "headers"])
@@ -97,7 +97,7 @@ export class RabbitMqEnvironmentSchema {
         RABBITMQ_DEAD_LETTER_ROUTING_KEY: z
             .string()
             .min(1)
-            .default("my-org.my-service-dead-letter-messages"),
+            .default("my-org.sheets-cdc-sync-dead-letter-messages"),
 
         /** The exchange this service publishes its own events on. */
         RABBITMQ_PUBLISH_EXCHANGE: z.string().min(1).default("my-exchange"),

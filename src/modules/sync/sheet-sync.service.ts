@@ -17,7 +17,7 @@ interface ActiveRecord {
     rowData: Record<string, unknown>;
 }
 
-type SheetModelKey = "asignRecord" | "fp092Record" | "coordinadoresRecord" | "caiCaaRecord";
+type SheetModelKey = "asignRecord" | "fp092Record" | "coordinatorsRecord" | "caiCaaRecord";
 
 interface SheetTarget {
     definition: SheetDefinition;
@@ -267,7 +267,7 @@ export class SheetSyncService {
                     headerRow: this.config.getOrThrow<number>("SHEET_COORDINADORES_HEADER_ROW"),
                     transform: buildCoordinadoresRows,
                 },
-                modelKey: "coordinadoresRecord",
+                modelKey: "coordinatorsRecord",
             },
             {
                 definition: {

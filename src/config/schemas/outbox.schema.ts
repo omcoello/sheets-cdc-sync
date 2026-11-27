@@ -24,7 +24,7 @@ export class OutboxEnvironmentSchema {
          * change for them**, which is why it is spelled out here rather than
          * derived from `SERVICE_NAME`.
          */
-        RABBITMQ_PUBLISH_APP_ID: z.string().min(1).default("my-org.my-service"),
+        RABBITMQ_PUBLISH_APP_ID: z.string().min(1).default("my-org.sheets-cdc-sync"),
 
         /**
          * The partition the inbox and outbox rows of this deployment belong to.
@@ -34,6 +34,6 @@ export class OutboxEnvironmentSchema {
          * announcement twice. Two deployments sharing a database must name
          * different ones, or each reads the other's message ids as handled.
          */
-        RESILIENTMQ_NAMESPACE: z.string().min(1).default("my-org.my-service"),
+        RESILIENTMQ_NAMESPACE: z.string().min(1).default("my-org.sheets-cdc-sync"),
     };
 }

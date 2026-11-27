@@ -9,24 +9,24 @@ data:
   #----------------------------------------------------------
   # Consume Configuration
   #----------------------------------------------------------
-  RABBITMQ_CONSUME_QUEUE_NAME: "my-org.my-service"
+  RABBITMQ_CONSUME_QUEUE_NAME: "my-org.sheets-cdc-sync"
 
   RABBITMQ_CONSUME_EXCHANGE_NAME_1: "my-exchange"
   RABBITMQ_CONSUME_EXCHANGE_TYPE_1: "topic"
   RABBITMQ_CONSUME_ROUTING_KEY_1: "my-org.upstream-service.#"
   EXAMPLE_CREATED_TYPE: "my-org.upstream-service.example_created"
 
-  RABBITMQ_RETRY_QUEUE_NAME: "my-org.my-service-retry"
+  RABBITMQ_RETRY_QUEUE_NAME: "my-org.sheets-cdc-sync-retry"
   RABBITMQ_RETRY_MAX_ATTEMPTS: "3"
   RABBITMQ_RETRY_TTL_MS: "10000"
 
   #----------------------------------------------------------
   # Dead Letter Configuration
   #----------------------------------------------------------
-  RABBITMQ_DEAD_LETTER_QUEUE_NAME: "my-org.my-service-dead-letter"
+  RABBITMQ_DEAD_LETTER_QUEUE_NAME: "my-org.sheets-cdc-sync-dead-letter"
   RABBITMQ_DEAD_LETTER_EXCHANGE: "amq.direct"
   RABBITMQ_DEAD_LETTER_EXCHANGE_TYPE: "direct"
-  RABBITMQ_DEAD_LETTER_ROUTING_KEY: "my-org.my-service-dead-letter-messages"
+  RABBITMQ_DEAD_LETTER_ROUTING_KEY: "my-org.sheets-cdc-sync-dead-letter-messages"
 
   #----------------------------------------------------------
   # Consumer Configuration

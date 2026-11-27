@@ -28,7 +28,7 @@ model Fp092Record {
 
 /// Current state of one synchronized row from the COORDINADORES sheet.
 /// `recordKey` is `Code|Area`.
-model CoordinadoresRecord {
+model CoordinatorsRecord {
   id        Int      @id @default(autoincrement())
   recordKey String   @unique @map("record_key") @db.VarChar(255)
   rowData   Json     @map("row_data") @db.JsonB
@@ -37,7 +37,7 @@ model CoordinadoresRecord {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([isActive])
-  @@map("coordinadores_record")
+  @@map("coordinators_record")
 }
 
 /// Current state of one synchronized assignment from the CAI-CAA sheet.

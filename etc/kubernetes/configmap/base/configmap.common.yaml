@@ -27,5 +27,5 @@ data:
   #----------------------------------------------------------
   # Outbox (subscriber, worker and publisher must agree)
   #----------------------------------------------------------
-  RABBITMQ_PUBLISH_APP_ID: "my-org.my-service"
-  RESILIENTMQ_NAMESPACE: "my-org.my-service"
+  RABBITMQ_PUBLISH_APP_ID: "my-org.sheets-cdc-sync"
+  RESILIENTMQ_NAMESPACE: "my-org.sheets-cdc-sync"

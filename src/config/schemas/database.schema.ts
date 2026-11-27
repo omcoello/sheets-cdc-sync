@@ -26,7 +26,7 @@ export class DatabaseEnvironmentSchema {
         /** Host the database runs on. Under docker compose, the container name. */
         DB_HOST: z.string().min(1).default("localhost"),
         DB_PORT: DatabaseEnvironmentSchema.positiveInteger.default(5432),
-        DB_NAME: z.string().min(1).default("my-service"),
+        DB_NAME: z.string().min(1).default("sheets-cdc-sync"),
         DB_USERNAME: z.string().min(1).default("postgres"),
         DB_PASSWORD: z.string().default("postgres"),
 
