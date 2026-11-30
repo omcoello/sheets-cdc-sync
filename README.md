@@ -143,6 +143,8 @@ templates, CI and secret-encryption scripts live in `etc/` (placeholders in
 |---|---|---|
 | Business | `example` | Replace with your domain. |
 | Operations | `process_queue`, `webservice_log`, `resilientmq_*` | Shared shapes across services; see the workspace conventions. |
+| Sheet sync | `asign`, `fp092`, `sync_log` | One JSON-backed row per sheet record; see `src/modules/sync/README.md`. |
+| Sheet sync (normalized) | `area`, `role`, `teacher`, `cai_caa`, `course`, `course_coordinator`, `course_coordinator_role` | Shared lookups; CAI/CAA roles stay in `role`, coordinator roles in `course_coordinator_role`. No Cartesian bridge tables. |
 
 ## Testing
 
@@ -176,6 +178,7 @@ src/
 │   ├── queue/          # process_queue, BaseWorker, RoutedWorker, worker registry
 │   ├── retention/      # retention worker and sweeps
 │   ├── resync/         # manual resync
+│   ├── sync/           # Google Sheet CSV sync; see src/modules/sync/README.md
 │   ├── observability/  # webservice_log
 │   └── resilientmq/    # inbox/outbox stores (EventStores, UnroutablePublications)
 ├── shared/utils/

@@ -122,51 +122,93 @@ CREATE TABLE "webservice_log" (
 );
 
 -- CreateTable
-CREATE TABLE "asign_record" (
+CREATE TABLE "asign" (
     "id" SERIAL NOT NULL,
     "record_key" VARCHAR(255) NOT NULL,
     "row_data" JSONB NOT NULL,
-    "is_active" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL,
 
-    CONSTRAINT "asign_record_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "asign_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "fp092_record" (
+CREATE TABLE "fp092" (
     "id" SERIAL NOT NULL,
     "record_key" VARCHAR(255) NOT NULL,
     "row_data" JSONB NOT NULL,
-    "is_active" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL,
 
-    CONSTRAINT "fp092_record_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "fp092_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "coordinators_record" (
+CREATE TABLE "role" (
     "id" SERIAL NOT NULL,
-    "record_key" VARCHAR(255) NOT NULL,
-    "row_data" JSONB NOT NULL,
-    "is_active" BOOLEAN NOT NULL DEFAULT true,
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "name" VARCHAR(100) NOT NULL,
 
-    CONSTRAINT "coordinators_record_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "role_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "cai_caa_record" (
+CREATE TABLE "area" (
     "id" SERIAL NOT NULL,
-    "record_key" VARCHAR(255) NOT NULL,
-    "row_data" JSONB NOT NULL,
-    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "code" VARCHAR(255) NOT NULL,
+
+    CONSTRAINT "area_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "teacher" (
+    "id" SERIAL NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
+
+    CONSTRAINT "teacher_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "cai_caa" (
+    "id" SERIAL NOT NULL,
+    "area_id" INTEGER NOT NULL,
+    "role_id" INTEGER NOT NULL,
+    "teacher_id" INTEGER NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL,
 
-    CONSTRAINT "cai_caa_record_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "cai_caa_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "course" (
+    "id" SERIAL NOT NULL,
+    "code" VARCHAR(255) NOT NULL,
+    "name" VARCHAR(255),
+    "area_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+
+    CONSTRAINT "course_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "course_coordinator_role" (
+    "id" SERIAL NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
+
+    CONSTRAINT "course_coordinator_role_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "course_coordinator" (
+    "id" SERIAL NOT NULL,
+    "course_id" INTEGER NOT NULL,
+    "role_id" INTEGER NOT NULL,
+    "teacher_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+
+    CONSTRAINT "course_coordinator_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -221,28 +263,46 @@ CREATE INDEX "webservice_log_webservice_name_status_idx" ON "webservice_log"("we
 CREATE INDEX "webservice_log_created_at_idx" ON "webservice_log"("created_at");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "asign_record_record_key_key" ON "asign_record"("record_key");
+CREATE UNIQUE INDEX "asign_record_key_key" ON "asign"("record_key");
 
 -- CreateIndex
-CREATE INDEX "asign_record_is_active_idx" ON "asign_record"("is_active");
+CREATE UNIQUE INDEX "fp092_record_key_key" ON "fp092"("record_key");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "fp092_record_record_key_key" ON "fp092_record"("record_key");
+CREATE UNIQUE INDEX "role_name_key" ON "role"("name");
 
 -- CreateIndex
-CREATE INDEX "fp092_record_is_active_idx" ON "fp092_record"("is_active");
+CREATE UNIQUE INDEX "area_code_key" ON "area"("code");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "coordinators_record_record_key_key" ON "coordinators_record"("record_key");
+CREATE UNIQUE INDEX "teacher_name_key" ON "teacher"("name");
 
 -- CreateIndex
-CREATE INDEX "coordinators_record_is_active_idx" ON "coordinators_record"("is_active");
+CREATE UNIQUE INDEX "cai_caa_area_id_role_id_teacher_id_key" ON "cai_caa"("area_id","role_id","teacher_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "cai_caa_record_record_key_key" ON "cai_caa_record"("record_key");
+CREATE INDEX "cai_caa_teacher_id_area_id_idx" ON "cai_caa"("teacher_id","area_id");
 
 -- CreateIndex
-CREATE INDEX "cai_caa_record_is_active_idx" ON "cai_caa_record"("is_active");
+CREATE INDEX "cai_caa_role_id_idx" ON "cai_caa"("role_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "course_code_key" ON "course"("code");
+
+-- CreateIndex
+CREATE INDEX "course_area_id_idx" ON "course"("area_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "course_coordinator_role_name_key" ON "course_coordinator_role"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "course_coordinator_course_id_role_id_teacher_id_key" ON "course_coordinator"("course_id","role_id","teacher_id");
+
+-- CreateIndex
+CREATE INDEX "course_coordinator_teacher_id_course_id_idx" ON "course_coordinator"("teacher_id","course_id");
+
+-- CreateIndex
+CREATE INDEX "course_coordinator_role_id_idx" ON "course_coordinator"("role_id");
 
 -- CreateIndex
 CREATE INDEX "sync_log_sheet_name_idx" ON "sync_log"("sheet_name");
@@ -252,3 +312,29 @@ CREATE INDEX "sync_log_created_at_idx" ON "sync_log"("created_at");
 
 -- CreateIndex
 CREATE INDEX "sync_log_sheet_name_action_idx" ON "sync_log"("sheet_name", "action");
+
+-- Seed the four canonical CAI/CAA roles. Course coordinator roles come from the sheet.
+INSERT INTO "role" ("name")
+VALUES ('CAI'), ('Apoyo a CAI'), ('CAA'), ('Apoyo a CAA')
+ON CONFLICT ("name") DO NOTHING;
+
+-- AddForeignKey
+ALTER TABLE "cai_caa" ADD CONSTRAINT "cai_caa_area_id_fkey" FOREIGN KEY ("area_id") REFERENCES "area"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cai_caa" ADD CONSTRAINT "cai_caa_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "role"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cai_caa" ADD CONSTRAINT "cai_caa_teacher_id_fkey" FOREIGN KEY ("teacher_id") REFERENCES "teacher"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "course" ADD CONSTRAINT "course_area_id_fkey" FOREIGN KEY ("area_id") REFERENCES "area"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "course_coordinator" ADD CONSTRAINT "course_coordinator_course_id_fkey" FOREIGN KEY ("course_id") REFERENCES "course"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "course_coordinator" ADD CONSTRAINT "course_coordinator_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "course_coordinator_role"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "course_coordinator" ADD CONSTRAINT "course_coordinator_teacher_id_fkey" FOREIGN KEY ("teacher_id") REFERENCES "teacher"("id") ON DELETE CASCADE ON UPDATE CASCADE;
