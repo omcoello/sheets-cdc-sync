@@ -14,8 +14,16 @@ export class SyncEnvironmentSchema {
     private static readonly headerRow = z.coerce.number().int().min(0);
 
     public static readonly shape = {
-        /** Spreadsheet whose tabs are exported as CSV. */
+        /** Spreadsheet whose tabs are read through the Sheets API. */
         SHEET_ID: z.string().min(1),
+
+        /**
+         * Service-account key used to read the spreadsheet.
+         *
+         * Relative paths resolve from the working directory. The spreadsheet
+         * must be shared with the key's `client_email`.
+         */
+        GOOGLE_SERVICE_ACCOUNT_FILE: z.string().min(1).default("google-service-account.json"),
 
         /** How many days of sync audit logs to keep. */
         DAYS_TO_KEEP_LOGS: SyncEnvironmentSchema.nonNegativeInteger.default(15),

@@ -70,6 +70,9 @@ web_modules/
 .env.*
 !.env.example
 
+# Google service-account credentials; never commit a key.
+*service-account*.json
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

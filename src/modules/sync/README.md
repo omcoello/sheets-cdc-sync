@@ -1,6 +1,17 @@
 # Sheet sync (CDC)
 
-This module pulls configured Google Sheets tabs as CSV, transforms them, and diffs them against Postgres. ASIGN and FP092 keep one JSON-backed row per sheet record. CAI-CAA and COORDINADORES use normalized 3NF tables that share `area` and `teacher` lookups but keep separate role tables for each domain.
+This module reads configured Google Sheets tabs through the Sheets API as a service account, transforms them, and diffs them against Postgres. ASIGN and FP092 keep one JSON-backed row per sheet record. CAI-CAA and COORDINADORES use normalized 3NF tables that share `area` and `teacher` lookups but keep separate role tables for each domain.
+
+## Credentials
+
+The spreadsheet is private, so every tab is read as a Google service account:
+
+1. In Google Cloud, create (or reuse) a project with the **Google Sheets API** enabled and a service account with no roles.
+2. Create a JSON key for that service account and save it in the project root as `google-service-account.json`. The name is also the default of `GOOGLE_SERVICE_ACCOUNT_FILE`; set that variable to point elsewhere. Relative paths resolve from the working directory.
+3. Share the spreadsheet with the key's `client_email` (Viewer is enough). The sync cannot see any tab that is not shared with it.
+4. Keep the key out of git — `*service-account*.json` is already ignored.
+
+The scope requested is `https://www.googleapis.com/auth/spreadsheets.readonly`. Values are read with `FORMATTED_VALUE`, so numbers and dates arrive as they appear in the sheet, exactly as the previous CSV export produced them.
 
 ## Run
 
@@ -12,7 +23,7 @@ npm run prisma:deploy   # or: npx prisma migrate dev
 npm run dev             # or: npm run dev:sync (watch)
 ```
 
-Requires `SHEET_ID` and DB connection vars in `.env` (supports `DB_USER`/`DB_PASS` or `DB_USERNAME`/`DB_PASSWORD`, defaults to `delegate_processing`).
+Requires `SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` (defaults to `google-service-account.json`) and DB connection vars in `.env` (supports `DB_USER`/`DB_PASS` or `DB_USERNAME`/`DB_PASSWORD`, defaults to `delegate_processing`).
 
 ## Sheets
 

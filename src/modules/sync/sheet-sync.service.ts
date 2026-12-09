@@ -17,7 +17,8 @@ import {
     buildFp092Rows,
     type SheetDefinition,
 } from "./sheet-config";
-import { getGoogleSheetCsvUrl, getRowDifferences, parseCsv } from "./sheet-csv.utils";
+import { getRowDifferences, parseSheetValues } from "./sheet-csv.utils";
+import { GoogleSheetsClient } from "./google-sheets.client";
 
 interface StoredRecord {
     id: number;
@@ -60,7 +61,10 @@ type SheetTarget = RecordSheetTarget | CaiCaaSheetTarget | CourseSheetTarget;
 export class SheetSyncService {
     private readonly logger = new Logger(SheetSyncService.name);
 
-    public constructor(private readonly config: ConfigService) {}
+    public constructor(
+        private readonly config: ConfigService,
+        private readonly sheets: GoogleSheetsClient,
+    ) {}
 
     public async syncAll(): Promise<SyncSummary[]> {
         const summaries: SyncSummary[] = [];
@@ -567,17 +571,12 @@ export class SheetSyncService {
     }
 
     private async fetchSheet(
-        definition: Pick<SheetDefinition, "name" | "gid" | "headerRow">,
+        definition: Pick<SheetDefinition, "gid" | "headerRow">,
     ): Promise<CsvRow[]> {
         const sheetId = this.config.getOrThrow<string>("SHEET_ID");
-        const url = getGoogleSheetCsvUrl(sheetId, definition.gid);
+        const values = await this.sheets.getSheetValues(sheetId, definition.gid);
 
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`Failed to download sheet ${definition.name}: HTTP ${response.status}`);
-        }
-        const text = await response.text();
-        return parseCsv(text, definition.headerRow) as CsvRow[];
+        return parseSheetValues(values, definition.headerRow);
     }
 
     private deduplicate(rows: NormalizedRow[]): { unique: NormalizedRow[]; duplicateKeys: string[] } {

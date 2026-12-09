@@ -12,7 +12,7 @@ export interface SheetDefinition {
     name: string;
     gid: string;
     headerRow: number;
-    /** Transform raw CSV rows into normalized records with unique keys. */
+    /** Transform raw sheet rows into normalized records with unique keys. */
     transform: (rows: CsvRow[]) => NormalizedRow[];
 }
 

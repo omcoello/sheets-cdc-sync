@@ -1,32 +1,36 @@
-export type CsvRow = Record<string, string | null>;
+import type { CsvRow } from "../../types/sync/sheet-record.types";
 
-/** Parses a CSV text into rows, preserving empty cells as null. */
-export function parseCsv(text: string, headerRow = 0): CsvRow[] {
-    const table = parseCsvTable(text);
-    if (table.length === 0 || headerRow >= table.length) return [];
+/**
+ * Parses the row arrays the Google Sheets API returns into header-keyed rows.
+ *
+ * Headers are trimmed, rows with no cells at all are skipped, and empty cells
+ * become null — the same rules the CSV parser this replaced applied, so the
+ * transformers see exactly the rows they saw before, only read over the API.
+ *
+ * @param values - Rows of formatted cell values, as returned by the API.
+ * @param headerRow - Zero-based row that names the columns.
+ * @returns One object per data row, keyed by header.
+ */
+export function parseSheetValues(values: string[][], headerRow = 0): CsvRow[] {
+    if (values.length === 0 || headerRow >= values.length) return [];
 
-    const headers = table[headerRow].map((h) => (h ?? "").trim());
+    const headers = values[headerRow].map((header) => (header ?? "").trim());
     const rows: CsvRow[] = [];
 
-    for (let i = headerRow + 1; i < table.length; i++) {
-        const values = table[i];
-        if (values.length === 1 && isEmpty(values[0])) continue;
+    for (let i = headerRow + 1; i < values.length; i++) {
+        const cells = values[i] ?? [];
+        if (cells.every((cell) => isEmpty(cell))) continue;
 
         const row: CsvRow = {};
         for (let c = 0; c < headers.length; c++) {
             const header = headers[c];
             if (!header) continue;
-            row[header] = normalizeCell(values[c]);
+            row[header] = normalizeCell(cells[c]);
         }
         rows.push(row);
     }
 
     return rows;
-}
-
-/** Builds the direct CSV export URL for a Google Sheet tab. */
-export function getGoogleSheetCsvUrl(sheetId: string, gid: string): string {
-    return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
 }
 
 export function isEmpty(value: string | null | undefined): boolean {
@@ -107,76 +111,3 @@ export function getRowDifferences(
     return differences;
 }
 
-function parseCsvTable(text: string): (string | null)[][] {
-    const rows: (string | null)[][] = [];
-    let row: (string | null)[] = [];
-    let field = "";
-    let inQuotes = false;
-    let i = 0;
-
-    // Strip UTF-8 BOM if present
-    if (text.charCodeAt(0) === 0xfeff) i = 1;
-
-    while (i < text.length) {
-        const char = text[i];
-
-        if (inQuotes) {
-            if (char === '"') {
-                if (i + 1 < text.length && text[i + 1] === '"') {
-                    field += '"';
-                    i += 2;
-                    continue;
-                }
-                inQuotes = false;
-                i++;
-                continue;
-            }
-            field += char;
-            i++;
-            continue;
-        }
-
-        if (char === '"') {
-            inQuotes = true;
-            i++;
-            continue;
-        }
-
-        if (char === ",") {
-            row.push(field);
-            field = "";
-            i++;
-            continue;
-        }
-
-        if (char === "\r") {
-            row.push(field);
-            field = "";
-            rows.push(row);
-            row = [];
-            i++;
-            if (i < text.length && text[i] === "\n") i++;
-            continue;
-        }
-
-        if (char === "\n") {
-            row.push(field);
-            field = "";
-            rows.push(row);
-            row = [];
-            i++;
-            continue;
-        }
-
-        field += char;
-        i++;
-    }
-
-    // last field
-    if (field.length > 0 || row.length > 0 || inQuotes) {
-        row.push(field);
-        rows.push(row);
-    }
-
-    return rows;
-}

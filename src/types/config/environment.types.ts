@@ -139,6 +139,7 @@ export interface MailEnvironment {
 /** Google Sheets CDC sync settings. */
 export interface SyncEnvironment {
     SHEET_ID: string;
+    GOOGLE_SERVICE_ACCOUNT_FILE: string;
     DAYS_TO_KEEP_LOGS: number;
     SHEET_ASIGN_GID: string;
     SHEET_ASIGN_HEADER_ROW: number;

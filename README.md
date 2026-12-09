@@ -178,7 +178,7 @@ src/
 │   ├── queue/          # process_queue, BaseWorker, RoutedWorker, worker registry
 │   ├── retention/      # retention worker and sweeps
 │   ├── resync/         # manual resync
-│   ├── sync/           # Google Sheet CSV sync; see src/modules/sync/README.md
+│   ├── sync/           # Google Sheets sync (service account); see src/modules/sync/README.md
 │   ├── observability/  # webservice_log
 │   └── resilientmq/    # inbox/outbox stores (EventStores, UnroutablePublications)
 ├── shared/utils/
